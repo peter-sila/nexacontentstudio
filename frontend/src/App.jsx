@@ -1,4 +1,4 @@
-
+import ContentLibrary from "./pages/ContentLibrary";
 import { useEffect, useState } from "react";
 
 import {
@@ -301,6 +301,8 @@ function App() {
           {/* Content Ideas Page */}
           {activePage === "Content Ideas" ? (
             <ContentIdeas />
+          ) : activePage === "Content Library" ? (
+            <ContentLibrary />
           ) : activePage === "Overview" ? (
 
             /* Dashboard Overview */

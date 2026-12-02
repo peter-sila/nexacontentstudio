@@ -148,3 +148,46 @@ export async function archiveContentIdea(ideaId) {
     }
   );
 }
+
+
+// ================================
+// CONTENT LIBRARY API
+// ================================
+
+export async function getContentLibrary(filters = {}) {
+  const params = new URLSearchParams();
+
+  if (filters.search) {
+    params.append("search", filters.search);
+  }
+
+  if (filters.platform) {
+    params.append("platform", filters.platform);
+  }
+
+  if (filters.review_status) {
+    params.append("review_status", filters.review_status);
+  }
+
+  const query = params.toString();
+
+  return apiRequest(
+    `/api/content-library${query ? `?${query}` : ""}`
+  );
+}
+
+export async function getContentItem(contentId) {
+  return apiRequest(
+    `/api/content-library/${encodeURIComponent(contentId)}`
+  );
+}
+
+export async function updateContentItem(contentId, updates) {
+  return apiRequest(
+    `/api/content-library/${encodeURIComponent(contentId)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(updates),
+    }
+  );
+}
