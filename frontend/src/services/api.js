@@ -4,6 +4,10 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 // Keep the access token in memory.
 let accessToken = null;
 
+// ==============================
+// Authentication
+// ==============================
+
 export function setAccessToken(token) {
   accessToken = token;
 }
@@ -11,6 +15,10 @@ export function setAccessToken(token) {
 export function clearAccessToken() {
   accessToken = null;
 }
+
+// ==============================
+// Core API Request
+// ==============================
 
 export async function apiRequest(path, options = {}) {
   const headers = {
@@ -21,7 +29,10 @@ export async function apiRequest(path, options = {}) {
     headers.Authorization = `Bearer ${accessToken}`;
   }
 
-  if (options.body && !(options.body instanceof FormData)) {
+  if (
+    options.body &&
+    !(options.body instanceof FormData)
+  ) {
     headers["Content-Type"] = "application/json";
   }
 
@@ -34,12 +45,21 @@ export async function apiRequest(path, options = {}) {
     const errorData = await response.json().catch(() => ({}));
 
     throw new Error(
-      errorData.detail || `Request failed with status ${response.status}`
+      errorData.detail ||
+        `Request failed with status ${response.status}`
     );
+  }
+
+  if (response.status === 204) {
+    return null;
   }
 
   return response.json();
 }
+
+// ==============================
+// API Health
+// ==============================
 
 export async function checkApiHealth() {
   const response = await fetch(`${API_BASE_URL}/api/health`);
@@ -56,6 +76,10 @@ export async function checkApiHealth() {
 
   return data;
 }
+
+// ==============================
+// Authentication API
+// ==============================
 
 export async function loginUser(username, password) {
   const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
@@ -89,4 +113,38 @@ export async function getCurrentUser() {
 
 export async function getDashboardTest() {
   return apiRequest("/api/dashboard/test");
+}
+
+// ==============================
+// Content Ideas API
+// ==============================
+
+export async function getContentIdeas() {
+  return apiRequest("/api/content-ideas");
+}
+
+export async function createContentIdea(ideaData) {
+  return apiRequest("/api/content-ideas", {
+    method: "POST",
+    body: JSON.stringify(ideaData),
+  });
+}
+
+export async function updateContentIdea(ideaId, updates) {
+  return apiRequest(
+    `/api/content-ideas/${encodeURIComponent(ideaId)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(updates),
+    }
+  );
+}
+
+export async function archiveContentIdea(ideaId) {
+  return apiRequest(
+    `/api/content-ideas/${encodeURIComponent(ideaId)}/archive`,
+    {
+      method: "PATCH",
+    }
+  );
 }

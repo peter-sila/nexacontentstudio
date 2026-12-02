@@ -1,21 +1,45 @@
+
 import { useEffect, useState } from "react";
+
 import {
   checkApiHealth,
   loginUser,
   clearAccessToken,
   getDashboardTest,
 } from "./services/api";
-import Login from "./components/login";
+
+import ContentIdeas from "./pages/ContentIdeas";
+
 import "./App.css";
 
 const navigation = [
-  { section: "WORKSPACE", items: ["Overview", "Content Ideas", "Content Library", "Content Approval"] },
-  { section: "PUBLISHING", items: ["Publishing Calendar", "Publishing Queue", "Publishing History"] },
-  { section: "SYSTEM", items: ["Platform Management", "Settings"] },
+  {
+    section: "WORKSPACE",
+    items: [
+      "Overview",
+      "Content Ideas",
+      "Content Library",
+      "Content Approval",
+    ],
+  },
+  {
+    section: "PUBLISHING",
+    items: [
+      "Publishing Calendar",
+      "Publishing Queue",
+      "Publishing History",
+    ],
+  },
+  {
+    section: "SYSTEM",
+    items: [
+      "Platform Management",
+      "Settings",
+    ],
+  },
 ];
 
 function App() {
-
   const [activePage, setActivePage] = useState("Overview");
 
   const [token, setToken] = useState(null);
@@ -29,15 +53,20 @@ function App() {
 
   const [apiStatus, setApiStatus] = useState("Checking...");
 
+  // Check backend health
   useEffect(() => {
     let active = true;
 
     checkApiHealth()
       .then(() => {
-        if (active) setApiStatus("Connected");
+        if (active) {
+          setApiStatus("Connected");
+        }
       })
       .catch(() => {
-        if (active) setApiStatus("Offline");
+        if (active) {
+          setApiStatus("Offline");
+        }
       });
 
     return () => {
@@ -45,6 +74,7 @@ function App() {
     };
   }, []);
 
+  // Login
   async function handleLogin(event) {
     event.preventDefault();
 
@@ -58,7 +88,6 @@ function App() {
 
       setToken(true);
       setCurrentUser(userData);
-
       setPassword("");
     } catch (error) {
       setLoginError(error.message || "Unable to sign in.");
@@ -67,30 +96,52 @@ function App() {
     }
   }
 
+  // Logout
   function handleLogout() {
+    clearAccessToken();
+
     setToken(null);
     setCurrentUser(null);
+
     setUsername("");
     setPassword("");
     setLoginError("");
+
     setActivePage("Overview");
-    clearAccessToken();
   }
 
+  // Dashboard statistics
   const stats = [
-    { label: "Content Ideas", value: "0", detail: "Ideas awaiting creation" },
-    { label: "Generated Content", value: "0", detail: "Content in your library" },
-    { label: "Pending Approval", value: "0", detail: "Awaiting your review" },
-    { label: "Scheduled Posts", value: "0", detail: "Posts in publishing queue" },
+    {
+      label: "Content Ideas",
+      value: "0",
+      detail: "Ideas awaiting creation",
+    },
+    {
+      label: "Generated Content",
+      value: "0",
+      detail: "Content in your library",
+    },
+    {
+      label: "Pending Approval",
+      value: "0",
+      detail: "Awaiting your review",
+    },
+    {
+      label: "Scheduled Posts",
+      value: "0",
+      detail: "Posts in publishing queue",
+    },
   ];
 
-
+  // Login screen
   if (!token || !currentUser) {
     return (
       <div className="login-page">
         <div className="login-card">
           <div className="brand login-brand">
             <div className="brand-icon">N</div>
+
             <div>
               <h2>Nexa</h2>
               <span>CONTENT STUDIO</span>
@@ -98,28 +149,35 @@ function App() {
           </div>
 
           <h1>Welcome back</h1>
+
           <p className="login-description">
             Sign in to manage your content and publishing workspace.
           </p>
 
           <form onSubmit={handleLogin}>
             <label htmlFor="username">Username</label>
+
             <input
               id="username"
               type="text"
               value={username}
-              onChange={(event) => setUsername(event.target.value)}
+              onChange={(event) =>
+                setUsername(event.target.value)
+              }
               placeholder="Enter your username"
               autoComplete="username"
               required
             />
 
             <label htmlFor="password">Password</label>
+
             <input
               id="password"
               type="password"
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              onChange={(event) =>
+                setPassword(event.target.value)
+              }
               placeholder="Enter your password"
               autoComplete="current-password"
               required
@@ -148,35 +206,36 @@ function App() {
     );
   }
 
-
-  if (!currentUser) {
-  return (
-    <Login
-      onLoginSuccess={(user) => setCurrentUser(user)}
-    />
-  );
-}
-
+  // Main application
   return (
     <div className="app">
+
+      {/* Sidebar */}
       <aside className="sidebar">
+
         <div className="brand">
           <div className="brand-icon">N</div>
+
           <div>
             <h2>Nexa</h2>
             <span>CONTENT STUDIO</span>
           </div>
         </div>
 
-        <div className="workspace-label">MAIN MENU</div>
+        <div className="workspace-label">
+          MAIN MENU
+        </div>
 
         {navigation.map((group) => (
           <div className="nav-group" key={group.section}>
             <p>{group.section}</p>
+
             {group.items.map((item) => (
               <button
                 key={item}
-                className={`nav-item ${activePage === item ? "active" : ""}`}
+                className={`nav-item ${
+                  activePage === item ? "active" : ""
+                }`}
                 onClick={() => setActivePage(item)}
               >
                 {item === "Overview" ? "▦" : "◈"} {item}
@@ -188,52 +247,85 @@ function App() {
         <div className="sidebar-footer">
           <div>
             <strong>{currentUser.full_name}</strong>
-            <span>{currentUser.roles.join(", ")}</span>
+            <span>
+              {currentUser.roles?.join(", ")}
+            </span>
           </div>
         </div>
+
       </aside>
 
+      {/* Main Content */}
       <main className="main-content">
+
+        {/* Topbar */}
         <header className="topbar">
+
           <div>
-            <span className="breadcrumb">Workspace / </span>
+            <span className="breadcrumb">
+              Workspace /
+            </span>
+
             <strong>{activePage}</strong>
           </div>
+
           <div className="topbar-right">
+
             <span className="status">
-              <i className={apiStatus === "Connected" ? "" : "offline"} />
+              <i
+                className={
+                  apiStatus === "Connected" ? "" : "offline"
+                }
+              />
+
               {apiStatus === "Checking..."
                 ? "Checking API..."
                 : apiStatus === "Connected"
                   ? "API Connected"
                   : "API Offline"}
             </span>
+
             <button
               className="logout-button"
-              onClick={() => {
-                clearAccessToken();
-                setCurrentUser(null);
-              }}
+              onClick={handleLogout}
             >
               Logout
             </button>
+
           </div>
         </header>
 
+        {/* Page Content */}
         <section className="page-content">
-          <div className="welcome">
-            <div>
-              <span className="eyebrow">CONTENT MANAGEMENT</span>
-              <h1>{activePage === "Overview" ? "Dashboard Overview" : activePage}</h1>
-              <p>Manage your AI-generated content and social media publishing.</p>
-            </div>
-            <button className="primary-button" onClick={() => setActivePage("Content Ideas")}>
-              + Create Content
-            </button>
-          </div>
 
-          {activePage === "Overview" ? (
+          {/* Content Ideas Page */}
+          {activePage === "Content Ideas" ? (
+            <ContentIdeas />
+          ) : activePage === "Overview" ? (
+
+            /* Dashboard Overview */
             <>
+              <div className="welcome">
+                <div>
+                  <span className="eyebrow">
+                    CONTENT MANAGEMENT
+                  </span>
+
+                  <h1>Dashboard Overview</h1>
+
+                  <p>
+                    Manage your AI-generated content and social media publishing.
+                  </p>
+                </div>
+
+                <button
+                  className="primary-button"
+                  onClick={() => setActivePage("Content Ideas")}
+                >
+                  + Create Content
+                </button>
+              </div>
+
               <div className="stats-grid">
                 {stats.map((stat) => (
                   <div className="stat-card" key={stat.label}>
@@ -245,15 +337,28 @@ function App() {
               </div>
 
               <div className="content-grid">
+
                 <div className="panel">
                   <div className="panel-heading">
                     <h3>Recent Content</h3>
-                    <button onClick={() => setActivePage("Content Library")}>View all</button>
+
+                    <button
+                      onClick={() =>
+                        setActivePage("Content Library")
+                      }
+                    >
+                      View all
+                    </button>
                   </div>
+
                   <div className="empty-state">
                     <div className="empty-icon">◈</div>
+
                     <h3>No content available yet</h3>
-                    <p>Your generated content will appear here.</p>
+
+                    <p>
+                      Your generated content will appear here.
+                    </p>
                   </div>
                 </div>
 
@@ -261,35 +366,72 @@ function App() {
                   <div className="panel-heading">
                     <h3>Publishing Platforms</h3>
                   </div>
+
                   <div className="platform-row">
-                    <span className="platform-icon linkedin">in</span>
-                    <div><strong>LinkedIn</strong><span>Publishing enabled</span></div>
+                    <span className="platform-icon linkedin">
+                      in
+                    </span>
+
+                    <div>
+                      <strong>LinkedIn</strong>
+                      <span>Publishing enabled</span>
+                    </div>
+
                     <i className="connected" />
                   </div>
+
                   <div className="platform-row">
-                    <span className="platform-icon instagram">◎</span>
-                    <div><strong>Instagram</strong><span>Publishing enabled</span></div>
+                    <span className="platform-icon instagram">
+                      ◎
+                    </span>
+
+                    <div>
+                      <strong>Instagram</strong>
+                      <span>Publishing enabled</span>
+                    </div>
+
                     <i className="connected" />
                   </div>
+
                   <div className="platform-row">
-                    <span className="platform-icon facebook">f</span>
-                    <div><strong>Facebook</strong><span>Publishing enabled</span></div>
+                    <span className="platform-icon facebook">
+                      f
+                    </span>
+
+                    <div>
+                      <strong>Facebook</strong>
+                      <span>Publishing enabled</span>
+                    </div>
+
                     <i className="connected" />
                   </div>
                 </div>
+
               </div>
 
               <div className="panel activity-panel">
                 <h3>Recent Activity</h3>
-                <p>Your workflow activity will appear here once connected to the backend.</p>
+
+                <p>
+                  Your workflow activity will appear here once connected to the backend.
+                </p>
               </div>
             </>
+
           ) : (
+
+            /* Other Pages - Temporary Placeholders */
             <div className="panel page-placeholder">
               <h3>{activePage}</h3>
-              <p>This section is ready for implementation. We'll connect it to your FastAPI backend and Google Sheets.</p>
+
+              <p>
+                This section is ready for implementation.
+                We'll connect it to your FastAPI backend and Google Sheets.
+              </p>
             </div>
+
           )}
+
         </section>
       </main>
     </div>
