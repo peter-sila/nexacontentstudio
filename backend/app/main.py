@@ -9,6 +9,7 @@ from app.services.seed import seed_database
 from app.api.auth import router as auth_router
 from app.api.dashboard import router as dashboard_router
 from app.api.n8n_test import router as n8n_test_router
+from app.api.content_ideas import router as content_ideas_router
 
 Base.metadata.create_all(bind=engine)
 
@@ -23,6 +24,7 @@ app = FastAPI(
 app.include_router(auth_router, prefix="/api")
 app.include_router(n8n_test_router, prefix="/api")
 app.include_router(dashboard_router, prefix="/api")
+app.include_router(content_ideas_router, prefix="/api")
 
 app.add_middleware(
     CORSMiddleware,
